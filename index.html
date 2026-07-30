@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Notebook</title>
+<meta name="theme-color" content="#ffffff" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="favicon.png" />
+<link rel="apple-touch-icon" href="favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Mobile top bar -->
+  <header class="topbar-mobile">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Buka menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-mobile-title">
+      <img src="favicon.png" alt="" class="logo-small" onerror="this.style.display='none'" />
+      <span>Notebook</span>
+    </div>
+    <div class="topbar-mobile-date" id="mobileDate"></div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="favicon.png" alt="" class="logo" onerror="this.style.display='none'" />
+      <div class="brand-text">
+        <span class="brand-name">Notebook</span>
+        <span class="brand-sub">rencana &amp; catatan</span>
+      </div>
+    </div>
+
+    <ul class="nav-list">
+      <li>
+        <button class="nav-item active" data-tab="tugas">
+          <span class="nav-icon">&#9744;</span>
+          <span>Tugas</span>
+        </button>
+      </li>
+      <li>
+        <button class="nav-item" data-tab="jurnal">
+          <span class="nav-icon">&#9998;</span>
+          <span>Jurnal</span>
+        </button>
+      </li>
+      <li>
+        <button class="nav-item" data-tab="kalender">
+          <span class="nav-icon">&#128197;</span>
+          <span>Kalender</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="today-label" id="todayLabel"></div>
+      <button type="button" id="syncBtn" class="btn-sync">
+        <span id="syncStatusDot" class="sync-dot"></span>
+        <span id="syncStatusText">Sync antar device</span>
+      </button>
+    </div>
+
+    <div class="spiral" aria-hidden="true"></div>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Main content -->
+  <main class="content">
+
+    <!-- TUGAS TAB -->
+    <section class="tab-panel active" id="panel-tugas">
+      <div class="panel-header">
+        <div>
+          <h1>Tugas Hari Ini</h1>
+          <p class="panel-sub" id="tugasDateLabel"></p>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="progress-text" id="progressText">0/0 selesai</span>
+        </div>
+      </div>
+
+      <form class="add-task-form" id="addTaskForm">
+        <div class="priority-dropdown" id="priorityDropdown">
+          <button type="button" class="priority-trigger" id="priorityTrigger">
+            <span class="priority-dot mid"></span>
+            <span class="priority-trigger-label">Biasa</span>
+            <span class="priority-caret">&#9662;</span>
+          </button>
+          <ul class="priority-options" id="priorityOptions" hidden>
+            <li data-value="high"><span class="priority-dot high"></span>Wajib</li>
+            <li data-value="mid" class="selected"><span class="priority-dot mid"></span>Biasa</li>
+            <li data-value="low"><span class="priority-dot low"></span>Opsional</li>
+          </ul>
+          <input type="hidden" id="priorityInput" value="mid" />
+        </div>
+        <input type="text" id="taskInput" placeholder="Tulis tugas buat besok, lalu Enter…" autocomplete="off" />
+        <div class="deadline-wrap">
+          <span class="deadline-label">Deadline</span>
+          <input type="date" id="deadlineInput" class="deadline-input" title="Deadline (opsional)" />
+        </div>
+        <button type="submit" class="btn-add" aria-label="Tambah tugas">+</button>
+      </form>
+
+      <div class="task-search">
+        <input type="text" id="taskSearch" placeholder="Cari tugas…" />
+      </div>
+
+      <ul class="task-list" id="taskList"></ul>
+
+      <div class="empty-state" id="taskEmptyState" hidden>
+        <p>Belum ada tugas. Malam ini, tulis rencana buat besok.</p>
+      </div>
+
+      <button class="riwayat-toggle" id="riwayatToggle">Lihat riwayat tugas selesai &#8595;</button>
+      <div class="riwayat-panel" id="riwayatPanel" hidden></div>
+    </section>
+
+    <!-- JURNAL TAB -->
+    <section class="tab-panel" id="panel-jurnal">
+      <div class="panel-header">
+        <div>
+          <h1>Jurnal</h1>
+          <p class="panel-sub" id="jurnalDateLabel"></p>
+        </div>
+        <div class="jurnal-nav">
+          <button id="jurnalPrev" class="btn-nav-arrow" aria-label="Hari sebelumnya">&#8592;</button>
+          <button id="jurnalToday" class="btn-today">Hari ini</button>
+          <button id="jurnalNext" class="btn-nav-arrow" aria-label="Hari berikutnya">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="editor-toolbar">
+        <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
+        <button type="button" data-cmd="insertUnorderedList" title="Bullet list">&#8226; List</button>
+        <button type="button" id="addEntryBtn" class="btn-add-entry">+ Entry baru</button>
+        <span class="word-count" id="wordCount">0 kata</span>
+      </div>
+
+      <div class="journal-entries" id="journalEntries"></div>
+      <div class="empty-state" id="journalEmptyState" hidden>
+        <p>Belum ada catatan hari ini. Klik "+ Entry baru" buat mulai nulis.</p>
+      </div>
+
+      <div class="journal-search">
+        <input type="text" id="journalSearch" placeholder="Cari catatan jurnal…" />
+      </div>
+      <ul class="journal-results" id="journalResults"></ul>
+    </section>
+
+    <!-- KALENDER TAB -->
+    <section class="tab-panel" id="panel-kalender">
+      <div class="panel-header">
+        <div>
+          <h1>Kalender</h1>
+          <p class="panel-sub" id="calendarMonthLabel"></p>
+        </div>
+        <div class="jurnal-nav">
+          <button id="calendarPrev" class="btn-nav-arrow" aria-label="Bulan sebelumnya">&#8592;</button>
+          <button id="calendarThisMonth" class="btn-today">Bulan ini</button>
+          <button id="calendarNext" class="btn-nav-arrow" aria-label="Bulan berikutnya">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="calendar-weekdays" id="calendarWeekdays"></div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div class="calendar-detail" id="calendarDetail"></div>
+    </section>
+
+  </main>
+
+  <div class="sync-overlay" id="syncOverlay" hidden>
+    <div class="sync-box">
+      <div class="sync-box-header">
+        <h2>Sinkronisasi antar device</h2>
+        <button type="button" id="syncClose" class="sync-close" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="sync-hint">Butuh setup database gratis sekali (lihat README). Setelah itu, masukin kode yang sama di device lain buat nyinkronin data.</p>
+
+      <label class="sync-field-label" for="supabaseUrlInput">Supabase URL</label>
+      <input type="text" id="supabaseUrlInput" placeholder="https://xxxxx.supabase.co" autocomplete="off" />
+
+      <label class="sync-field-label" for="supabaseKeyInput">Supabase anon / publishable key</label>
+      <input type="text" id="supabaseKeyInput" placeholder="eyJhbGciOi… atau sb_publishable_…" autocomplete="off" />
+
+      <label class="sync-field-label" for="syncCodeInput">Kode sync</label>
+      <div class="sync-code-row">
+        <input type="text" id="syncCodeInput" placeholder="Klik 'Buat baru' atau isi kode dari device lain" autocomplete="off" />
+        <button type="button" id="syncGenerateBtn" class="btn-sync-action">Buat baru</button>
+      </div>
+
+      <div class="sync-actions">
+        <button type="button" id="syncDisconnectBtn" class="btn-sync-secondary">Putuskan</button>
+        <button type="button" id="syncConnectBtn" class="btn-sync-primary">Sambungkan</button>
+      </div>
+
+      <p class="sync-status" id="syncStatusMessage"></p>
+    </div>
+  </div>
+
+  <div class="confirm-overlay" id="confirmOverlay" hidden>
+    <div class="confirm-box">
+      <p id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button type="button" id="confirmCancel" class="btn-confirm-cancel">Batal</button>
+        <button type="button" id="confirmOk" class="btn-confirm-ok">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
